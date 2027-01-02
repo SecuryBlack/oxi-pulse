@@ -28,7 +28,7 @@ The UI is at `http://<signoz-host>:8080` and the OTLP/gRPC receiver at port 4317
 ## 2. Point OxiPulse at it
 
 ```bash
-curl -fsSL https://install.oxipulse.dev | sudo bash -s -- --endpoint http://<signoz-host>:4317
+curl -fsSL https://install.securyblack.com/oxipulse | sudo bash -s -- --endpoint http://<signoz-host>:4317
 ```
 
 Port 4317 has no auth or TLS here: keep it on a private network or VPN.

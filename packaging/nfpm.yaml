@@ -7,7 +7,7 @@ arch: ${ARCH}
 platform: linux
 maintainer: SecuryBlack <security@securyblack.com>
 description: Lightweight host metrics agent that sends OpenTelemetry (OTLP) metrics.
-homepage: https://oxipulse.dev
+homepage: https://securyblack.com/en/agents/oxipulse
 license: Apache-2.0
 contents:
   - src: dist/oxipulse
