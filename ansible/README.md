@@ -1,6 +1,6 @@
 # Ansible collection `securyblack.oxipulse`
 
-Installs the [OxiPulse](https://github.com/securyblack/oxi-pulse) agent from the release `.deb`/`.rpm`, writes `/etc/oxipulse/config.toml` (mode 0600) and enables the systemd service. Debian, Ubuntu, RHEL, Rocky, Alma and Fedora, on x86_64 and aarch64.
+Installs the [OxiPulse](https://github.com/securyblack/oxi-pulse) agent from the release `.deb`/`.rpm`, writes `/etc/oxipulse/config.toml` (readable only for root and the service) and enables the systemd service. Debian, Ubuntu, RHEL, Rocky, Alma and Fedora, on x86_64 and aarch64.
 
 ```bash
 ansible-galaxy collection install "git+https://github.com/securyblack/oxi-pulse.git#/ansible,main"

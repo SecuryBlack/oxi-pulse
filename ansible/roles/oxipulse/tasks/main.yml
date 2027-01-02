@@ -28,13 +28,22 @@
       when: ansible_facts.os_family == 'RedHat'
       notify: Restart oxipulse
 
+    # Versions up to 0.5.7 run as root and have no oxipulse group.
+    - name: Look for the group of the service
+      ansible.builtin.getent:
+        database: group
+        key: oxipulse
+        fail_key: false
+
     - name: Write the configuration
       ansible.builtin.template:
         src: config.toml.j2
         dest: /etc/oxipulse/config.toml
         owner: root
-        group: root
-        mode: "0600"
+        group: "{{ 'oxipulse' if _has_group else 'root' }}"
+        mode: "{{ '0640' if _has_group else '0600' }}"
+      vars:
+        _has_group: "{{ ansible_facts.getent_group.oxipulse is truthy }}"
       notify: Restart oxipulse
 
     - name: Start the service

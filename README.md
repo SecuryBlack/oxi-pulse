@@ -224,7 +224,7 @@ With any other endpoint and default settings, OxiPulse never contacts SecuryBlac
 
 ## Known limitations
 
-- The Linux service runs as **root** (the self-updater needs to replace the binary). See [SECURITY.md](SECURITY.md) to run it unprivileged with `auto_update = false`.
+- With the default script install the Linux service runs as **root**, because the self-updater needs to replace the binary. The packages and `--no-auto-update` run it as the user `oxipulse`. See [SECURITY.md](SECURITY.md).
 - The self-updater only installs signed archives (since 0.4.5), but the signature does not cover the version number: someone able to publish a release could ship an older signed build under a newer tag.
 - No macOS build and no per-container (Docker) metrics yet.
 
@@ -253,7 +253,7 @@ Restart-Service OxiPulse
 Stop-Service OxiPulse; sc.exe delete OxiPulse
 ```
 
-Logs are written next to the config file (`/etc/oxipulse`, `C:\ProgramData\oxipulse`).
+Logs are written next to the config file (`/etc/oxipulse`, `C:\ProgramData\oxipulse`). A service that runs as `oxipulse` cannot write there and logs to the journal.
 
 ---
 
