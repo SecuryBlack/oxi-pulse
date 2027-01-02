@@ -25,6 +25,11 @@ contents:
     type: config|noreplace
     file_info:
       mode: 0600
+overrides:
+  deb:
+    depends: [passwd]
+  rpm:
+    depends: [shadow-utils]
 scripts:
   postinstall: packaging/postinstall.sh
   preremove: packaging/preremove.sh

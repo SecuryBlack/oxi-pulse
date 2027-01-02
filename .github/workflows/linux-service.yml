@@ -1,0 +1,92 @@
+name: Linux service check
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [packaging/**, scripts/install.sh, .github/workflows/linux-service.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  # Needs no build: the packages are made from the latest published binary.
+  service:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: securyblack/oxi-pulse
+    steps:
+      - uses: actions/checkout@v4
+      - name: Containers and collector
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq incus >/dev/null
+          sudo incus admin init --minimal
+          # Docker's FORWARD policy would cut the containers off the internet.
+          sudo iptables -P FORWARD ACCEPT
+          for c in debian/12 rockylinux/9 ubuntu/24.04; do sudo incus launch images:$c "${c//[\/.]/-}"; done
+          curl -fsSL https://github.com/open-telemetry/opentelemetry-collector-releases/releases/download/v0.162.0/otelcol-contrib_0.162.0_linux_amd64.tar.gz | tar xz -C /tmp otelcol-contrib
+          printf '%s\n' 'receivers: { otlp: { protocols: { grpc: { endpoint: 0.0.0.0:4317 } } } }' \
+            'exporters: { file: { path: /tmp/m.json } }' \
+            'service: { pipelines: { metrics: { receivers: [otlp], exporters: [file] } } }' > /tmp/c.yaml
+          nohup /tmp/otelcol-contrib --config=/tmp/c.yaml >/tmp/otelcol.log 2>&1 &
+          echo "ENDPOINT=http://$(sudo incus network get incusbr0 ipv4.address | cut -d/ -f1):4317" >> "$GITHUB_ENV"
+      - name: Build the packages
+        run: |
+          mkdir -p dist old new
+          gh release download -R "$REPO" -p oxipulse-x86_64-unknown-linux-gnu.tar.gz -O - | tar xz -C dist
+          gh release download -R "$REPO" -p '*_amd64.deb' -p '*.x86_64.rpm' -D old
+          curl -fsSL https://github.com/goreleaser/nfpm/releases/download/v2.47.0/nfpm_2.47.0_Linux_x86_64.tar.gz | tar xz -C "$RUNNER_TEMP" nfpm
+          for format in deb rpm; do VERSION=99.0.0 ARCH=amd64 "$RUNNER_TEMP/nfpm" package -f packaging/nfpm.yaml -p $format -t new/; done
+          cat > check.sh <<'S'
+          # check.sh USER CONFIG_MODE CONFIG_GROUP: what the running service must look like
+          for i in $(seq 20); do oxipulse status >/dev/null 2>&1 && break; sleep 1; done
+          oxipulse status
+          got="$(ps -o user= -p "$(systemctl show -p MainPID --value oxipulse)") $(stat -c '%a %G' /etc/oxipulse/config.toml)"
+          echo "$got"
+          [ "$got" = "$1 $2 $3" ] || { echo "expected: $*"; journalctl -u oxipulse --no-pager | tail -20; exit 1; }
+          S
+      - name: Upgrade from the published package, then a fresh install
+        run: |
+          set -x
+          install() { if [ "$1" = debian-12 ]; then sudo incus exec $1 -- apt-get install -y -qq /root/$2.deb; else sudo incus exec $1 -- dnf install -y -q /root/$2.rpm; fi; }
+          for c in debian-12 rockylinux-9; do
+            f=deb; [ $c = debian-12 ] || f=rpm
+            for v in old new; do sudo incus file push $v/*.$f $c/root/$v.$f; done
+            sudo incus file push check.sh $c/root/
+            # Waits for the network of the container.
+            sudo incus exec $c -- sh -c 'for i in $(seq 30); do getent hosts github.com >/dev/null && exit; sleep 1; done; exit 1'
+            [ $c = rockylinux-9 ] || sudo incus exec $c -- apt-get update -qq
+            install $c old
+            sudo incus exec $c -- sed -i "s|^endpoint = .*|endpoint = \"$ENDPOINT\"|; s|^interval_secs = .*|interval_secs = 5|" /etc/oxipulse/config.toml
+            sudo incus exec $c -- systemctl enable --now oxipulse
+            install $c new
+            sudo incus exec $c -- sh /root/check.sh oxipulse 640 oxipulse
+            sudo incus exec $c -- grep -F "$ENDPOINT" /etc/oxipulse/config.toml
+            sudo incus exec $c -- sh -c 'journalctl -u oxipulse --no-pager | grep "OTLP exporter initialised"'
+          done
+          sleep 15
+          for c in debian-12 rockylinux-9; do
+            for m in system.cpu.utilization system.filesystem.usage system.network.io system.systemd.units.failed system.service.memory.usage; do
+              # The last export of this host comes from the new service.
+              grep "\"$c\"" /tmp/m.json | tail -1 | grep -q "\"$m\"" || { echo "$c: no $m"; exit 1; }
+            done
+            echo "$c: metrics received"
+          done
+          # An owner or mode that somebody chose stays.
+          sudo incus exec debian-12 -- sh -c 'chown oxipulse:root /etc/oxipulse/config.toml && chmod 400 /etc/oxipulse/config.toml && systemctl restart oxipulse && sh /root/check.sh oxipulse 400 root'
+          sudo incus exec debian-12 -- sh -c 'apt-get purge -y -qq oxipulse && ! systemctl is-active oxipulse && rm -rf /etc/oxipulse'
+          install debian-12 new
+          sudo incus exec debian-12 -- sed -i "s|^endpoint = .*|endpoint = \"$ENDPOINT\"|" /etc/oxipulse/config.toml
+          sudo incus exec debian-12 -- systemctl enable --now oxipulse
+          sudo incus exec debian-12 -- sh /root/check.sh oxipulse 640 oxipulse
+      - name: install.sh with and without the self-updater
+        run: |
+          set -x
+          c=ubuntu-24-04
+          for f in check.sh scripts/install.sh; do sudo incus file push $f $c/root/; done
+          sudo incus exec $c -- sh -c 'apt-get update -qq && apt-get install -y -qq curl >/dev/null'
+          run() { sudo incus exec $c -- bash /root/install.sh --endpoint "$ENDPOINT" "$@" </dev/null; }
+          run --no-auto-update
+          sudo incus exec $c -- sh /root/check.sh oxipulse 640 oxipulse
+          run
+          sudo incus exec $c -- sh /root/check.sh root 600 oxipulse

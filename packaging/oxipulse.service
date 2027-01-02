@@ -5,12 +5,29 @@ Wants=network-online.target
 
 [Service]
 Type=simple
+User=oxipulse
+Group=oxipulse
+# A config that is still root's alone (an upgrade, an older Ansible role) becomes
+# readable for the service. Any other owner or mode is left as it is.
+ExecStartPre=-+/bin/sh -c 'f=/etc/oxipulse/config.toml; [ "$$(stat -c %%U:%%G:%%a $$f)" != root:root:600 ] || { chgrp oxipulse $$f && chmod 640 $$f; }'
+# Directory of the status socket, shared with other SecuryBlack agents.
+ExecStartPre=-+/usr/bin/install -d -m 1775 -g oxipulse /run/sb-agent
 ExecStart=/usr/bin/oxipulse
 Restart=always
 RestartSec=10
 StandardOutput=journal
 StandardError=journal
 SyslogIdentifier=oxipulse
+# No ProtectSystem, PrivateTmp or others that give the service its own mounts:
+# they would show up in the disk metrics.
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
 
 [Install]
 WantedBy=multi-user.target

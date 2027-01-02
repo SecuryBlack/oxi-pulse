@@ -27,7 +27,7 @@ It downloads the release archive from GitHub Releases and verifies it against th
 
 ### Runtime
 
-- **The service currently runs as root.** The generated unit has no `User=` directive, because the self-updater needs to replace the binary in `/usr/local/bin`. Running as a dedicated unprivileged user is on the roadmap. If you need it today, disable self-update (`auto_update = false`) and add `User=`/`Group=` plus your own hardening to the unit with `systemctl edit oxipulse`.
+- **Only an agent that updates itself runs as root.** The self-updater needs root to replace the binary in `/usr/local/bin`, so the default script install has no `User=`. The `.deb`, `.rpm` and AUR packages and `install.sh --no-auto-update` run the service as the system user `oxipulse`, without capabilities and with `NoNewPrivileges`; the config is then `0640 root:oxipulse`. That user cannot see disks mounted under folders that only root can enter, so they are missing from the metrics.
 - **Metrics are read-only.** CPU, memory, swap, disk, network, load and uptime come from the operating system (`/proc` and `/sys` on Linux, via the `sysinfo` crate). The agent does not change system configuration.
 - **No shell or remote code execution.** There is no shell spawning or dynamic evaluation. The only command the agent accepts is `update_now`, through a local Unix socket / named pipe used by the SecuryBlack companion agent; it triggers the same GitHub Releases update check as the daily updater.
 

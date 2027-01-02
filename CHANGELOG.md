@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Security
+- **Linux service**: The `.deb`, `.rpm` and AUR packages and `install.sh --no-auto-update` run the agent as the system user `oxipulse`, without capabilities, instead of root. Its logs go to the journal (`journalctl -u oxipulse`), and disks mounted under folders that only root can enter are no longer reported. The default script install still runs as root, for the self-updater.
+
 ## [0.5.7] - 2026-12-22
 
 ### Security

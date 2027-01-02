@@ -19,6 +19,7 @@ BINARY_NAME="oxipulse"
 INSTALL_DIR="/usr/local/bin"
 CONFIG_DIR="/etc/oxipulse"
 CONFIG_FILE="${CONFIG_DIR}/config.toml"
+DROPIN="/etc/systemd/system/oxipulse.service.d/unprivileged.conf"
 
 # ─── Argument parsing ─────────────────────────────────────────────────────────
 ENDPOINT=""
@@ -101,6 +102,33 @@ sb_success "Config written"
 
 # ─── systemd service ──────────────────────────────────────────────────────────
 sb_write_systemd_unit "oxipulse" "OxiPulse monitoring agent" "${INSTALL_DIR}/${BINARY_NAME}"
+# Only the self-updater needs root, to replace the binary. Without it the service runs as its own user.
+if [[ "$AUTO_UPDATE" == "false" ]]; then
+  getent group oxipulse >/dev/null || groupadd --system oxipulse
+  getent passwd oxipulse >/dev/null || useradd --system --gid oxipulse \
+    --no-create-home --home-dir / --shell /usr/sbin/nologin oxipulse
+  chown root:oxipulse "$CONFIG_DIR" "$CONFIG_FILE"
+  chmod 750 "$CONFIG_DIR"
+  chmod 640 "$CONFIG_FILE"
+  mkdir -p "$(dirname "$DROPIN")"
+  # Same settings as packaging/oxipulse.service, where they are explained.
+  cat > "$DROPIN" <<'EOF'
+[Service]
+User=oxipulse
+Group=oxipulse
+ExecStartPre=-+/usr/bin/install -d -m 1775 -g oxipulse /run/sb-agent
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+EOF
+else
+  rm -f "$DROPIN"
+fi
 sb_enable_start_service "oxipulse"
 
 # ─── Done ─────────────────────────────────────────────────────────────────────
