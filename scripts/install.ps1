@@ -1,9 +1,9 @@
 # OxiPulse — Windows Install Script
-# Usage (generic):     irm https://install.oxipulse.dev | iex
-# Usage (SecuryBlack): irm https://install.oxipulse.dev | iex -Endpoint ingest.securyblack.com -Token <TOKEN>
+# Usage (generic):     irm https://install.securyblack.com/oxipulse | iex
+# Usage (SecuryBlack): irm https://install.securyblack.com/oxipulse | iex -Endpoint ingest.securyblack.com -Token <TOKEN>
 #
 # Or with explicit params:
-#   $script = irm https://install.oxipulse.dev
+#   $script = irm https://install.securyblack.com/oxipulse
 #   & ([scriptblock]::Create($script)) -Endpoint "https://ingest.example.com:4317" -Token "tok_abc123"
 [CmdletBinding()]
 param(

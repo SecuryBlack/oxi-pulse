@@ -23,7 +23,7 @@ GitHub Actions run: [run 38045299125](https://github.com/SecuryBlack/oxi-pulse/a
 [`run.sh`](run.sh), in order:
 
 1. Starts [`examples/prometheus-grafana`](../examples/prometheus-grafana) with Docker Compose.
-2. Installs the latest OxiPulse release with the public installer (`curl -fsSL https://install.oxipulse.dev | sudo bash -s -- --endpoint http://127.0.0.1:4317 --no-auto-update`).
+2. Installs the latest OxiPulse release with the public installer (`curl -fsSL https://install.securyblack.com/oxipulse | sudo bash -s -- --endpoint http://127.0.0.1:4317 --no-auto-update`).
 3. Measures OxiPulse, then checks that its metrics are in Prometheus and that the Grafana dashboard is provisioned. The run fails if either is missing.
 4. Stops OxiPulse and measures node_exporter (scraped every 30 s), then otelcol-contrib with the hostmetrics receiver (every 30 s, exporting OTLP to the Compose collector).
 

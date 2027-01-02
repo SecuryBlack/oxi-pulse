@@ -8,7 +8,7 @@ One binary (about 4 MB download), installed as a systemd or Windows service. It 
 [![Release](https://img.shields.io/github/v/release/securyblack/oxi-pulse)](https://github.com/securyblack/oxi-pulse/releases/latest)
 [![Arch](https://img.shields.io/badge/arch-x86__64%20%7C%20aarch64-informational?logo=linux&logoColor=white)](https://github.com/securyblack/oxi-pulse/releases)
 [![OpenTelemetry](https://img.shields.io/badge/protocol-OTLP%2FgRPC-blueviolet)](https://opentelemetry.io/)
-[![Website](https://img.shields.io/badge/website-oxipulse.dev-33E1BF)](https://oxipulse.dev)
+[![Website](https://img.shields.io/badge/website-securyblack.com-33E1BF)](https://securyblack.com/en/agents/oxipulse)
 
 <p align="center">
   <img src="assets/oxipulse-banner.png" alt="OxiPulse" width="560" />
@@ -34,7 +34,7 @@ docker compose up -d
 On every Linux host you want to monitor:
 
 ```bash
-curl -fsSL https://install.oxipulse.dev | sudo bash -s -- --endpoint http://<collector-host>:4317
+curl -fsSL https://install.securyblack.com/oxipulse | sudo bash -s -- --endpoint http://<collector-host>:4317
 ```
 
 Open Grafana on `http://<collector-host>:3000`: the home page is a ready-made OxiPulse dashboard with every host. Details in [examples/prometheus-grafana](examples/prometheus-grafana/README.md).
@@ -58,7 +58,7 @@ Prefer to read the installer first? It is [scripts/install.sh](scripts/install.s
 ### Linux
 
 ```bash
-curl -fsSL https://install.oxipulse.dev | sudo bash -s -- --endpoint <OTLP endpoint> [--token <TOKEN>] [--no-auto-update]
+curl -fsSL https://install.securyblack.com/oxipulse | sudo bash -s -- --endpoint <OTLP endpoint> [--token <TOKEN>] [--no-auto-update]
 ```
 
 Without arguments the script asks interactively. It downloads the release for your architecture, verifies its SHA-256 checksum, writes `/etc/oxipulse/config.toml` and installs a systemd service.
@@ -111,7 +111,7 @@ All [configuration](#configuration) goes through `OXIPULSE_*` variables. The con
 ### Windows (PowerShell as Administrator)
 
 ```powershell
-$script = irm https://install.oxipulse.dev
+$script = irm https://install.securyblack.com/oxipulse
 & ([scriptblock]::Create($script)) -Endpoint "https://collector.example.com:4317"
 ```
 
@@ -303,11 +303,11 @@ OxiPulse is maintained by [SecuryBlack](https://securyblack.com), which also pub
 
 | Agent | Core Focus | Official Website | Repository |
 | :--- | :--- | :--- | :--- |
-| **OxiPulse** | Server telemetry and OTLP metrics | [oxipulse.dev](https://oxipulse.dev) | [securyblack/oxi-pulse](https://github.com/securyblack/oxi-pulse) |
-| **FerroSentry** | Server security audit | [ferrosentry.dev](https://ferrosentry.dev) | [securyblack/ferro-sentry](https://github.com/securyblack/ferro-sentry) |
-| **CupraFlow** | Networking/HA development (not operationally verified) | [cupraflow.dev](https://cupraflow.dev) | [securyblack/cupra-flow](https://github.com/securyblack/cupra-flow) |
-| **CromoForge** | Docker containers, logs & PostgreSQL management | [cromoforge.dev](https://cromoforge.dev) | [securyblack/cromo-forge](https://github.com/securyblack/cromo-forge) |
-| **TitanVault** | Encrypted backups to S3-compatible storage, CLI restore | [titanvault.dev](https://titanvault.dev) | [securyblack/titan-vault](https://github.com/securyblack/titan-vault) |
+| **OxiPulse** | Server telemetry and OTLP metrics | [securyblack.com](https://securyblack.com/en/agents/oxipulse) | [securyblack/oxi-pulse](https://github.com/securyblack/oxi-pulse) |
+| **FerroSentry** | Server security audit | [securyblack.com](https://securyblack.com/en/agents/ferrosentry) | [securyblack/ferro-sentry](https://github.com/securyblack/ferro-sentry) |
+| **CupraFlow** | Domains, HTTPS and traffic for your apps | [securyblack.com](https://securyblack.com/en/agents/cupraflow) | [securyblack/cupra-flow](https://github.com/securyblack/cupra-flow) |
+| **CromoForge** | Docker containers, logs & PostgreSQL management | [securyblack.com](https://securyblack.com/en/agents/cromoforge) | [securyblack/cromo-forge](https://github.com/securyblack/cromo-forge) |
+| **TitanVault** | Backups to S3-compatible storage, with restore | [securyblack.com](https://securyblack.com/en/agents/titanvault) | [securyblack/titan-vault](https://github.com/securyblack/titan-vault) |
 
 All of them can report to [SecuryBlack Cloud](https://securyblack.com).
 

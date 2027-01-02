@@ -18,7 +18,7 @@ Already running VictoriaMetrics? Copy the Collector service and add that flag to
 ## 2. Point OxiPulse at it
 
 ```bash
-curl -fsSL https://install.oxipulse.dev | sudo bash -s -- --endpoint http://<collector-host>:4317
+curl -fsSL https://install.securyblack.com/oxipulse | sudo bash -s -- --endpoint http://<collector-host>:4317
 ```
 
 Port 4317 has no auth or TLS here: keep it on a private network or VPN.

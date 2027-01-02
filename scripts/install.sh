@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # OxiPulse — Install script
-# Usage (generic):    curl -fsSL https://install.oxipulse.dev | sudo bash -s -- --endpoint http://collector:4317
+# Usage (generic):    curl -fsSL https://install.securyblack.com/oxipulse | sudo bash -s -- --endpoint http://collector:4317
 # Options: --token <TOKEN> (optional), --mode local_agent, --no-auto-update
-# Usage (SecuryBlack): curl -fsSL https://install.oxipulse.dev | bash -s -- --endpoint ingest.securyblack.com --token <TOKEN>
+# Usage (SecuryBlack): curl -fsSL https://install.securyblack.com/oxipulse | bash -s -- --endpoint ingest.securyblack.com --token <TOKEN>
 set -euo pipefail
 
 SB_AGENT_LABEL="oxipulse"

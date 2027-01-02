@@ -50,7 +50,7 @@ docker compose -f examples/prometheus-grafana/docker-compose.yml up -d
 until curl -fs localhost:3000/api/health >/dev/null; do sleep 2; done
 
 log "Installing OxiPulse with the public installer"
-curl -fsSL https://install.oxipulse.dev | sudo bash -s -- --endpoint http://127.0.0.1:4317 --no-auto-update
+curl -fsSL https://install.securyblack.com/oxipulse | sudo bash -s -- --endpoint http://127.0.0.1:4317 --no-auto-update
 oxipulse --version | tee "$OUT/oxipulse-version.txt"
 
 log "Measuring OxiPulse"
